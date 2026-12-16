@@ -1,20 +1,23 @@
-/* โทนเดียวกับแผงในหน้า TCASFolio — สีวัดจากเว็บจริง (2026-08-23)
+/* โทนแบรนด์ Doodee ชมพูเทา เหมือนแผงบน mytcas และหน้า TCASfolio บนเว็บ
    หน้านี้เป็นหน้าของส่วนขยาย ไม่ได้อยู่ในเว็บเขา จึงใช้ฟอนต์ระบบ
    (ฟอนต์ tt/kvl เป็นของหน้า TCASFolio เรียกจากที่นี่ไม่ได้) */
 :root {
-  --ink: #16324f;
-  --ink-soft: #5c728a;
-  --ink-faint: #93a2b4;
-  --blue: #1a477f;
-  --blue-soft: #f2f7fd;
-  --line: #e4edf8;
-  --line-soft: #f0f5fb;
-  --page: #e9f4ff;
+  /* แบรนด์ Doodee (ชมพูเทา) ตามหน้า TCASfolio บนเว็บ */
+  --ink: #23252b;
+  --ink-soft: #5c5f68;
+  --ink-faint: #8a8f99;
+  --brand: #db2777;
+  --brand-dark: #be185d;
+  --brand-soft: #fdf2f8;
+  --brand-hover: #f0abcb;
+  --line: #e7e8ec;
+  --line-soft: #f1f2f4;
+  --page: #f6f6f8;
   --surface: #fff;
-  --surface-soft: #f8fbff;
-  --pink: #c0446a;
-  --pink-soft: #fef5f8;
-  --pink-line: #f3c9d5;
+  --surface-soft: #fafafb;
+  --pink: #be185d;
+  --pink-soft: #fdf2f8;
+  --pink-line: #f9c6dd;
   --warn: #8a5a12;
   --warn-soft: #fffaf0;
   --warn-line: #f0dcb4;
@@ -39,7 +42,7 @@ body {
 
 .topbar {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   gap: 10px;
   padding: 14px 22px;
   background: var(--surface);
@@ -47,8 +50,9 @@ body {
 }
 
 .brand {
-  font-weight: 700;
-  color: var(--blue);
+  display: block;
+  height: 28px;
+  width: auto;
 }
 
 .crumb {
@@ -66,21 +70,22 @@ body {
 
 .card {
   background: var(--surface);
+  border: 1px solid var(--line);
   border-radius: 14px;
   padding: 22px;
-  box-shadow: 0 8px 24px rgba(20, 55, 100, 0.1);
+  box-shadow: 0 8px 24px rgba(35, 37, 43, 0.06);
 }
 
 h1 {
   margin: 0 0 6px;
   font-size: 19px;
-  color: var(--blue);
+  color: var(--ink);
 }
 
 h2 {
   margin: 0 0 8px;
   font-size: 15px;
-  color: var(--blue);
+  color: var(--ink);
 }
 
 .lead {
@@ -95,7 +100,7 @@ h2 {
   place-items: center;
   gap: 4px;
   padding: 38px 20px;
-  border: 2px dashed #c6dcf3;
+  border: 2px dashed var(--pink-line);
   border-radius: 12px;
   background: var(--surface-soft);
   cursor: pointer;
@@ -103,13 +108,13 @@ h2 {
 
 .drop:hover,
 .drop.is-over {
-  border-color: var(--blue);
-  background: var(--blue-soft);
+  border-color: var(--brand);
+  background: var(--brand-soft);
 }
 
 .drop-title {
   font-weight: 600;
-  color: var(--blue);
+  color: var(--brand);
 }
 
 .drop-sub {
@@ -144,7 +149,7 @@ h2 {
 .bar-fill {
   width: 0;
   height: 100%;
-  background: var(--blue);
+  background: var(--brand);
   transition: width 0.2s;
 }
 
@@ -156,23 +161,23 @@ button {
   padding: 9px 16px;
   border: 1px solid var(--line);
   background: var(--surface);
-  color: var(--blue);
+  color: var(--brand);
 }
 
 button:hover {
-  border-color: #b9d2ee;
+  border-color: var(--brand-hover);
   background: var(--surface-soft);
 }
 
 button.primary {
-  border-color: var(--blue);
-  background: var(--blue);
+  border-color: var(--brand);
+  background: var(--brand);
   color: #fff;
   font-weight: 600;
 }
 
 button.primary:hover {
-  background: #163c6c;
+  background: var(--brand-dark);
 }
 
 button:disabled {
@@ -212,8 +217,9 @@ button:disabled {
   background: var(--surface);
   border-radius: 14px;
   padding: 16px 18px;
-  box-shadow: 0 6px 18px rgba(20, 55, 100, 0.08);
-  border-left: 4px solid var(--blue);
+  box-shadow: 0 6px 18px rgba(35, 37, 43, 0.05);
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--brand);
 }
 
 .draft.is-off {
@@ -231,7 +237,7 @@ button:disabled {
 .draft-top input[type="checkbox"] {
   width: 18px;
   height: 18px;
-  accent-color: var(--blue);
+  accent-color: var(--brand);
 }
 
 .page-tag {
@@ -276,7 +282,7 @@ textarea {
   font: inherit;
   width: 100%;
   padding: 8px 10px;
-  border: 1px solid #dce7f5;
+  border: 1px solid var(--line);
   border-radius: 9px;
   background: var(--surface-soft);
   color: var(--ink);
@@ -290,7 +296,7 @@ textarea {
 input:focus,
 select:focus,
 textarea:focus {
-  outline: 2px solid rgba(26, 71, 127, 0.35);
+  outline: 2px solid rgba(219, 39, 119, 0.3);
   outline-offset: 1px;
 }
 
@@ -319,7 +325,7 @@ textarea:focus {
 }
 
 .shot.is-on {
-  border-color: var(--blue);
+  border-color: var(--brand);
 }
 
 .shot .mark {
@@ -328,7 +334,7 @@ textarea:focus {
   width: 20px;
   height: 20px;
   border-radius: 999px;
-  background: var(--blue);
+  background: var(--brand);
   color: #fff;
   font-size: 12px;
   line-height: 20px;
