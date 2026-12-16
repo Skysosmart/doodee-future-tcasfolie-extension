@@ -6,9 +6,11 @@
 "use strict";
 
 // คงที่ ไม่ให้แก้จากหน้าเว็บ — โทเคนต้องไม่มีทางถูกส่งไปโฮสต์อื่น
-const API_PATH = "/api/extension/portfolio";
+// path อยู่ใน sources.js ที่เดียว ต่างกันแค่ query (โปรไฟล์ / แฟ้ม TCASfolio)
+const API_PATH = Sources.API_PATH;
 const API_URL = SiteCall.ORIGIN + API_PATH;
 const TOKEN_KEY = "syncToken";
+const SOURCE_KEY = "pullSource"; // จำว่าครั้งก่อนดึงจากไหน ครั้งหน้าไม่ต้องเลือกใหม่
 
 const el = (id) => document.getElementById(id);
 
@@ -93,6 +95,8 @@ function readAny(text) {
 function stageJson(text, source) {
   const read = readAny(text); // โยน error ออกไปให้ผู้เรียกแสดงตามบริบท
   const parsed = read.parsed;
+  const from = Sources.describeSource(text);
+  if (from) source = from.program ? `${from.label} (${from.program})` : from.label;
   const kept = Object.values(parsed.images).reduce((sum, list) => sum + list.length, 0);
   const dropped = countRawImages(text) - kept;
 
@@ -108,12 +112,15 @@ function stageJson(text, source) {
   el("fileNote").textContent = `${source} — ${tail}`;
 
   const warn = el("fileWarn");
-  warn.hidden = dropped <= 0;
+  const warnings = from ? from.warn.slice() : [];
   if (dropped > 0) {
-    warn.textContent =
+    warnings.push(
       `รูป ${dropped} ใบใช้ไม่ได้ ถูกตัดทิ้ง — รับเฉพาะ data:image/...;base64 ` +
-      `ถ้าเว็บส่งมาเป็นลิงก์ ต้องแปลงเป็น base64 ก่อนส่ง`;
+        `ถ้าเว็บส่งมาเป็นลิงก์ ต้องแปลงเป็น base64 ก่อนส่ง`,
+    );
   }
+  warn.hidden = !warnings.length;
+  warn.textContent = warnings.join(" · ");
 
   el("result").hidden = true;
   el("stage").hidden = false;
@@ -126,7 +133,101 @@ el("cancelBtn").addEventListener("click", () => {
 });
 
 // ── ดึงจากเว็บ ─────────────────────────────────────────────────────
-el("apiUrl").textContent = API_URL;
+// เลือกแหล่ง: โปรไฟล์ (แบบเดิม) หรือแฟ้ม TCASfolio — รายการแฟ้มโหลดเมื่อเลือกเท่านั้น
+// ไม่โหลดตอนเปิดหน้า เพราะถ้าไม่มีแท็บเว็บเปิดอยู่ มันจะเปิดแท็บเองทุกครั้งที่เข้าหน้านี้
+let folios = null; // null = ยังไม่ได้โหลด
+
+function currentChoice() {
+  return el("source").value === "folio" ? { kind: "folio", id: el("folio").value } : { kind: "profile" };
+}
+
+function showPath() {
+  let path = API_PATH;
+  try {
+    path = Sources.pullPath(currentChoice());
+  } catch (error) {
+    // ยังไม่ได้เลือกแฟ้ม แสดง path ฐานไปก่อน
+  }
+  el("apiUrl").textContent = SiteCall.ORIGIN + path;
+}
+
+async function rememberChoice() {
+  showPath();
+  const choice = currentChoice();
+  await chrome.storage.local.set({ [SOURCE_KEY]: choice }).catch(() => {});
+}
+
+function fillFolios(list, wanted) {
+  const box = el("folio");
+  box.textContent = "";
+  if (!list.length) {
+    const opt = document.createElement("option");
+    opt.value = "";
+    opt.textContent = "ยังไม่มีแฟ้ม — สร้างได้ที่ doodee-future.com/th/tcasfolio";
+    box.appendChild(opt);
+    box.disabled = true;
+    return;
+  }
+  for (const folio of list) {
+    const opt = document.createElement("option");
+    opt.value = folio.id;
+    opt.textContent = Sources.folioLabel(folio);
+    if (folio.program) opt.title = folio.program;
+    box.appendChild(opt);
+  }
+  box.disabled = false;
+  if (wanted && list.some((folio) => folio.id === wanted)) box.value = wanted;
+}
+
+async function loadFolios(wanted) {
+  const box = el("folio");
+  box.disabled = true;
+  box.textContent = "";
+  const wait = document.createElement("option");
+  wait.value = "";
+  wait.textContent = "กำลังโหลดรายการแฟ้ม…";
+  box.appendChild(wait);
+  el("folioReload").disabled = true;
+  try {
+    const res = await callWeb(Sources.LIST_PATH);
+    if (!res.ok) throw new Error(SiteCall.explain(res.status));
+    if (SiteCall.looksLikeHtml(res.text)) {
+      throw new Error("เว็บส่ง HTML กลับมาแทน JSON — น่าจะเด้งไปหน้าล็อกอิน ลองล็อกอินใหม่");
+    }
+    folios = Sources.parseFolios(res.text);
+    fillFolios(folios, wanted);
+    el("folioNote").textContent =
+      "ได้เฉพาะผลงาน (หมวด 4) ที่แสดงอยู่ในแฟ้ม พร้อมรูป — คำตอบคำถามกับเรียงความต้องคัดลอกเอง";
+  } catch (error) {
+    folios = null;
+    wait.textContent = "โหลดรายการแฟ้มไม่ได้";
+    el("folioNote").textContent = error.message;
+  } finally {
+    el("folioReload").disabled = false;
+    showPath();
+  }
+}
+
+el("source").addEventListener("change", async () => {
+  const folio = el("source").value === "folio";
+  el("folioBox").hidden = !folio;
+  el("pullNote").textContent = "";
+  if (folio && !folios) await loadFolios();
+  await rememberChoice();
+});
+
+el("folio").addEventListener("change", rememberChoice);
+el("folioReload").addEventListener("click", () => loadFolios(el("folio").value));
+
+async function loadChoice() {
+  const saved = (await chrome.storage.local.get(SOURCE_KEY).catch(() => ({})))[SOURCE_KEY];
+  if (saved && saved.kind === "folio") {
+    el("source").value = "folio";
+    el("folioBox").hidden = false;
+    await loadFolios(saved.id);
+  }
+  showPath();
+}
 
 el("openSite").addEventListener("click", () => chrome.tabs.create({ url: SiteCall.SITE_URL }));
 
@@ -156,8 +257,9 @@ async function loadToken() {
 
 
 // มีโทเคน = ยิงตรงได้เลย ไม่ต้องพึ่งคุกกี้ (เผื่อวันหนึ่งเว็บออก API key ให้)
-async function pullDirect(token) {
-  const res = await fetch(API_URL, {
+// path มาจาก Sources เท่านั้น — ขึ้นต้นด้วย API_PATH เสมอ โทเคนจึงไปได้แค่ endpoint นี้
+async function pullDirect(token, path) {
+  const res = await fetch(SiteCall.ORIGIN + path, {
     credentials: "include",
     headers: { accept: "application/json", authorization: `Bearer ${token}` },
     cache: "no-store",
@@ -165,6 +267,11 @@ async function pullDirect(token) {
     throw new Error(`ต่อเว็บไม่ได้ — เช็กเน็ตหรือเว็บล่มอยู่ (${error.message})`);
   });
   return { ok: res.ok, status: res.status, text: await res.text() };
+}
+
+function callWeb(path) {
+  const token = el("token").value.trim();
+  return token ? pullDirect(token, path) : SiteCall.request(path);
 }
 
 el("pullBtn").addEventListener("click", async () => {
@@ -175,9 +282,13 @@ el("pullBtn").addEventListener("click", async () => {
 
   try {
     const token = el("token").value.trim();
+    const path = Sources.pullPath(currentChoice()); // ยังไม่เลือกแฟ้ม = โยน error ก่อนยิง
     note.textContent = token ? "กำลังดึงจากเว็บ (ใช้โทเคน)…" : "กำลังดึงจากเว็บผ่านแท็บที่ล็อกอินอยู่…";
-    const res = token ? await pullDirect(token) : await SiteCall.request(API_PATH);
+    const res = await callWeb(path);
 
+    if (res.status === 404 && path !== API_PATH) {
+      throw new Error("ไม่พบแฟ้มนี้ — อาจถูกลบไปแล้ว หรือล็อกอินเว็บด้วยบัญชีอื่นอยู่ กดโหลดใหม่แล้วเลือกอีกที");
+    }
     if (!res.ok) throw new Error(SiteCall.explain(res.status));
     if (SiteCall.looksLikeHtml(res.text)) {
       throw new Error("เว็บส่ง HTML กลับมาแทน JSON — น่าจะเด้งไปหน้าล็อกอิน ลองล็อกอินใหม่");
@@ -354,5 +465,5 @@ el("exportBtn").addEventListener("click", async () => {
   }
 });
 
-loadToken();
+loadToken().then(loadChoice);
 refreshVault();

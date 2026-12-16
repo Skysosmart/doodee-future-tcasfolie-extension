@@ -92,3 +92,49 @@ code {
   margin-bottom: 0;
   font-size: 13px;
 }
+
+.source {
+  margin-top: 14px;
+  display: grid;
+  gap: 6px;
+}
+
+.source label {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.source select {
+  width: 100%;
+  max-width: 460px;
+  height: 38px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #fff;
+  font: inherit;
+  font-size: 14px;
+  color: inherit;
+}
+
+.foliobox {
+  margin-top: 6px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface-soft);
+}
+
+.rowbtns.tight {
+  margin-top: 4px;
+  flex-wrap: nowrap;
+}
+
+.rowbtns.tight select {
+  flex: 1 1 auto;
+}
+
+.lead.small {
+  margin: 8px 0 0;
+  font-size: 12.5px;
+}

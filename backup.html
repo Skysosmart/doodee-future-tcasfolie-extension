@@ -31,6 +31,25 @@
           <b>ขอแค่ล็อกอินเว็บค้างไว้</b> — ส่วนขยายจะยิงผ่านแท็บของเว็บให้เอง
           (ไม่มีแท็บเปิดอยู่ มันเปิดให้เองแล้วปิดคืน)
         </p>
+        <div class="source">
+          <label for="source">ดึงอะไร</label>
+          <select id="source">
+            <option value="profile">ผลงานทั้งหมดในโปรไฟล์</option>
+            <option value="folio">แฟ้ม TCASfolio ที่ทำไว้บนเว็บ</option>
+          </select>
+          <div id="folioBox" class="foliobox" hidden>
+            <label for="folio">แฟ้มไหน</label>
+            <div class="rowbtns tight">
+              <select id="folio" disabled>
+                <option value="">กำลังโหลดรายการแฟ้ม…</option>
+              </select>
+              <button id="folioReload" type="button" class="ghost">โหลดใหม่</button>
+            </div>
+            <p id="folioNote" class="lead small">
+              ได้เฉพาะผลงาน (หมวด 4) ที่แสดงอยู่ในแฟ้ม พร้อมรูป — คำตอบคำถามกับเรียงความต้องคัดลอกเอง
+            </p>
+          </div>
+        </div>
         <p class="endpoint"><code id="apiUrl"></code></p>
 
         <div class="rowbtns">
@@ -114,6 +133,7 @@
     <script src="storage.js"></script>
     <script src="siteImport.js"></script>
     <script src="sitecall.js"></script>
+    <script src="sources.js"></script>
     <script src="backup.js"></script>
   </body>
 </html>
