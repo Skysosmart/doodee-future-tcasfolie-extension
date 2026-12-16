@@ -1,23 +1,24 @@
-/* โทนเดียวกับ TCASFolio — สีกับฟอนต์วัดจากหน้าเว็บจริง (2026-08-23):
-   พื้น #E9F4FF · ตัวหนังสือ #191E23 · น้ำเงิน #1A477F · ฟอนต์ tt (เนื้อ) / kvl (หัวข้อ)
-   @font-face เป็นของทั้งเอกสาร shadow root จึงเรียกฟอนต์ของเว็บมาใช้ได้ตรง ๆ
-   มี fallback ไว้เผื่อเว็บเปลี่ยนชื่อฟอนต์ ห้ามพังเงียบ ๆ */
+/* แบรนด์ Doodee ชมพู + เทา เหมือนหน้า TCASfolio บนเว็บ (components/tcasfolio/tcasfolio.css)
+   ทุกอย่างอยู่ใน shadow root — class ชื่อสั้น ๆ ข้างล่างจึงไม่ชนกับหน้า mytcas และ css ของหน้าไม่รั่วเข้ามา
+   ฟอนต์ใช้ของ TCASFolio (tt / kvl) ได้ตรง ๆ เพราะ @font-face เป็นของทั้งเอกสาร มี fallback เผื่อเว็บเปลี่ยนชื่อ */
 :host {
-  --ink: #16324f;
-  --ink-soft: #5c728a;
-  --ink-faint: #93a2b4;
-  --blue: #1a477f;
-  --blue-soft: #f2f7fd;
-  --line: #e4edf8;
-  --line-soft: #f0f5fb;
+  --ink: #23252b;
+  --ink-soft: #5c5f68;
+  --ink-faint: #8a8f99;
+  --brand: #db2777;
+  --brand-dark: #be185d;
+  --brand-soft: #fdf2f8;
+  --brand-line: #fce7f3;
+  --brand-hover: #f0abcb;
+  --gray-soft: #f4f5f7;
+  --gray-hover: #ebecef;
+  --line: #e7e8ec;
+  --line-soft: #f1f2f4;
   --surface: #ffffff;
-  --surface-soft: #f8fbff;
-  --pink: #c0446a;
-  --pink-soft: #fef5f8;
-  --pink-line: #f3c9d5;
-  --sky: #1a6fb8;
-  --sky-soft: #f3f9ff;
-  --sky-line: #cfe3f8;
+  --surface-soft: #fafafb;
+  --pink: #be185d;
+  --pink-soft: #fdf2f8;
+  --pink-line: #f9c6dd;
   --font: tt, "Noto Sans Thai", "IBM Plex Sans Thai", sans-serif;
   --font-head: kvl, tt, "Noto Sans Thai", sans-serif;
 
@@ -43,7 +44,8 @@
   flex-direction: column;
   background: var(--surface);
   border-radius: 14px;
-  box-shadow: 0 10px 30px rgba(20, 55, 100, 0.16);
+  border: 1px solid var(--line);
+  box-shadow: 0 12px 32px rgba(35, 37, 43, 0.14);
   overflow: hidden;
 }
 
@@ -61,8 +63,29 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 12px 14px;
+  padding: 10px 12px 10px 14px;
   border-bottom: 1px solid var(--line);
+}
+
+/* โลโก้ DOODEE FUTURE Folio ตอนกาง · ไอคอนหนังสือตอนย่อ */
+.brand {
+  display: block;
+  height: 26px;
+  width: auto;
+}
+
+.brand-mark {
+  display: none;
+  width: 24px;
+  height: 24px;
+}
+
+.panel.is-collapsed .brand {
+  display: none;
+}
+
+.panel.is-collapsed .brand-mark {
+  display: block;
 }
 
 .panel.is-collapsed .header {
@@ -70,21 +93,27 @@
   padding: 8px;
 }
 
+/* ชื่อแบบตัวหนังสือ ไว้ใช้เฉพาะตอนโหลดโลโก้ไม่ได้ */
 .heading {
   font-family: var(--font-head);
   font-size: 15px;
   font-weight: 600;
-  color: var(--blue);
+  color: var(--brand);
   white-space: nowrap;
 }
 
 .count {
-  font-size: 12px;
+  border-radius: 999px;
+  padding: 2px 9px;
+  background: var(--gray-soft);
+  font-size: 11.5px;
   color: var(--ink-soft);
+  white-space: nowrap;
 }
 
 .panel.is-collapsed .heading,
-.panel.is-collapsed .count {
+.panel.is-collapsed .count,
+.panel.is-collapsed .toggle.help {
   display: none;
 }
 
@@ -95,24 +124,27 @@
   place-items: center;
   border: 0;
   border-radius: 9px;
-  background: var(--blue-soft);
-  color: var(--blue);
+  background: var(--gray-soft);
+  color: var(--ink-soft);
   font-family: var(--font);
   font-size: 13px;
   line-height: 1;
   cursor: pointer;
 }
 
-.toggle:hover {
-  background: #e5f0fb;
+.toggle:hover,
+.toggle[aria-expanded="true"].help {
+  background: var(--brand-soft);
+  color: var(--brand);
 }
 
 .toggle.help {
   margin-left: auto;
 }
 
-.panel.is-collapsed .toggle.help {
-  margin-left: 0;
+.panel.is-collapsed .toggle {
+  background: var(--brand-soft);
+  color: var(--brand);
 }
 
 /* ---------- ค้นหา + ตัวกรอง ---------- */
@@ -122,7 +154,7 @@
   margin: 12px 14px 8px;
   height: 34px;
   padding: 0 12px;
-  border: 1px solid #dce7f5;
+  border: 1px solid var(--line);
   border-radius: 10px;
   background: var(--surface-soft);
   font-family: var(--font);
@@ -135,8 +167,10 @@
 }
 
 .search:focus {
-  outline: 2px solid rgba(26, 71, 127, 0.35);
-  outline-offset: 1px;
+  outline: none;
+  border-color: var(--brand-hover);
+  box-shadow: 0 0 0 3px var(--brand-line);
+  background: #fff;
 }
 
 .typebar,
@@ -156,19 +190,20 @@
   border: 1px solid transparent;
   border-radius: 999px;
   padding: 5px 12px;
-  background: var(--blue-soft);
-  color: #47607d;
+  background: var(--gray-soft);
+  color: var(--ink-soft);
   font-family: var(--font);
   font-size: 12px;
   cursor: pointer;
 }
 
 .chip:hover {
-  background: #e5f0fb;
+  background: var(--brand-soft);
+  color: var(--brand-dark);
 }
 
 .chip.is-active {
-  background: var(--blue);
+  background: var(--brand);
   color: #fff;
 }
 
@@ -197,12 +232,56 @@
   min-height: 0;
   max-height: 56vh;
   overflow: auto;
+  padding: 4px 12px 12px;
   border-top: 1px solid var(--line-soft);
+  background: var(--surface-soft);
 }
 
+/* หัวหมวดแบบเดียวกับแถบข้างของ editor บนเว็บ: "4.1 รางวัล / เกียรติบัตร" */
+.group-head {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 12px 2px 6px;
+  font-family: var(--font-head);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.group-no {
+  border-radius: 6px;
+  padding: 1px 6px;
+  background: var(--brand-soft);
+  color: var(--brand-dark);
+  font-family: var(--font);
+  font-size: 11px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.group-count {
+  margin-left: auto;
+  font-family: var(--font);
+  font-size: 11px;
+  font-weight: 400;
+  color: var(--ink-faint);
+}
+
+/* การ์ดผลงานเป็นบล็อกแยกกันชัด ๆ: กรอบเทาบาง มุมโค้ง พื้นขาว hover แล้วกรอบชมพูอ่อน */
 .item {
-  padding: 13px 14px;
-  border-bottom: 1px solid var(--line-soft);
+  margin: 0 0 8px;
+  padding: 11px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+  transition: border-color 0.15s, background 0.15s;
+}
+
+.item:hover,
+.item:focus-within {
+  border-color: var(--brand-hover);
+  background: #fffafc;
 }
 
 .item-title {
@@ -222,7 +301,7 @@
 }
 
 .tag {
-  border: 1px solid #dde8f5;
+  border: 1px solid var(--line);
   border-radius: 999px;
   padding: 2px 9px;
   background: #fff;
@@ -237,9 +316,9 @@
 }
 
 .tag.is-img {
-  border-color: var(--sky-line);
-  background: var(--sky-soft);
-  color: var(--sky);
+  border-color: transparent;
+  background: var(--gray-soft);
+  color: var(--ink-soft);
 }
 
 /* ---------- ปุ่มในการ์ด ---------- */
@@ -257,19 +336,20 @@
 }
 
 .fill {
-  border: 1px solid #dce7f5;
+  border: 1px solid var(--line);
   border-radius: 10px;
   padding: 8px 14px;
   background: #fff;
-  color: var(--blue);
+  color: var(--ink);
   font-family: var(--font);
   font-size: 13px;
   cursor: pointer;
 }
 
 .fill:hover {
-  border-color: #b9d2ee;
-  background: var(--surface-soft);
+  border-color: var(--brand-hover);
+  color: var(--brand-dark);
+  background: #fff;
 }
 
 .fill:disabled {
@@ -278,16 +358,17 @@
 }
 
 .fill-new {
-  border-color: var(--blue);
-  background: var(--blue);
+  border-color: var(--brand);
+  background: var(--brand);
   color: #fff;
   font-family: var(--font-head);
   font-weight: 600;
 }
 
 .fill-new:hover {
-  background: #163c6c;
-  border-color: #163c6c;
+  background: var(--brand-dark);
+  border-color: var(--brand-dark);
+  color: #fff;
 }
 
 .fillrow.more .fill {
@@ -315,11 +396,11 @@
 }
 
 .morebtn:hover {
-  color: var(--blue);
+  color: var(--brand);
 }
 
 .copy {
-  border: 1px solid #dce7f5;
+  border: 1px solid var(--line);
   border-radius: 8px;
   padding: 5px 10px;
   background: #fff;
@@ -376,19 +457,19 @@
 }
 
 .confirm {
-  background: var(--blue);
+  background: var(--brand);
   color: #fff;
 }
 
 .confirm:hover {
-  background: #163c6c;
+  background: var(--brand-dark);
 }
 
 .cancel,
 .undo {
   background: #fff;
-  border-color: #dce7f5;
-  color: var(--blue);
+  border-color: var(--line);
+  color: var(--ink);
   font-weight: 500;
 }
 
@@ -406,7 +487,7 @@
 }
 
 .plan-kind {
-  color: var(--blue);
+  color: var(--brand-dark);
   font-weight: 600;
   white-space: nowrap;
 }
@@ -432,7 +513,7 @@
 .help-head {
   font-family: var(--font-head);
   font-weight: 600;
-  color: var(--blue);
+  color: var(--brand-dark);
   margin-bottom: 8px;
 }
 
@@ -471,9 +552,9 @@
   width: 100%;
   border-radius: 10px;
   padding: 9px 12px;
-  border: 1px solid var(--sky-line);
-  background: var(--sky-soft);
-  color: var(--sky);
+  border: 1px solid var(--pink-line);
+  background: var(--brand-soft);
+  color: var(--brand-dark);
   font-family: var(--font-head);
   font-size: 12.5px;
   font-weight: 600;
@@ -481,7 +562,7 @@
 }
 
 .autobtn:hover {
-  background: #e7f2ff;
+  background: var(--brand-line);
 }
 
 /* ตอนรอจับข้อมูล ปุ่มต้องดูต่างจากตอนกดได้ชัด ๆ ไม่งั้นผู้ใช้กดซ้ำแล้วปิดโหมดตัวเอง */

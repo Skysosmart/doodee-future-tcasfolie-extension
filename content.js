@@ -42,9 +42,27 @@
   const header = document.createElement("div");
   header.className = "header";
 
+  // โลโก้ DOODEE FUTURE Folio ตอนกาง ไอคอนหนังสือตอนย่อ (ไฟล์อยู่ใน web_accessible_resources)
+  // ชื่อแบบตัวหนังสือซ่อนไว้ ขึ้นแทนเฉพาะตอนโหลดโลโก้ไม่ได้ หัวแผงจะได้ไม่ว่างเปล่า
   const heading = document.createElement("span");
   heading.className = "heading";
-  heading.textContent = "Doodee";
+  heading.textContent = "Doodee Future";
+  heading.hidden = true;
+
+  const brand = document.createElement("img");
+  brand.className = "brand";
+  brand.alt = "Doodee Future Folio";
+  brand.src = chrome.runtime.getURL("assets/doodee-future-folio.png");
+  brand.addEventListener("error", () => {
+    brand.remove();
+    heading.hidden = false;
+  });
+
+  const brandMark = document.createElement("img");
+  brandMark.className = "brand-mark";
+  brandMark.alt = "";
+  brandMark.src = chrome.runtime.getURL("icons/icon48.png");
+  brandMark.addEventListener("error", () => brandMark.remove());
 
   const count = document.createElement("span");
   count.className = "count";
@@ -107,7 +125,7 @@
     helpBtn.setAttribute("aria-expanded", String(!help.hidden));
   });
 
-  header.append(heading, count, helpBtn, toggle);
+  header.append(brandMark, brand, heading, count, helpBtn, toggle);
 
   const body = document.createElement("div");
   body.className = "body";
@@ -1269,8 +1287,8 @@
     const meta = document.createElement("div");
     meta.className = "item-meta";
     const imgCount = imageCounts[item.id] || 0;
+    // หมวดไม่ต้องมีป้ายในการ์ดแล้ว — หัวกลุ่ม "4.x หมวด" บอกอยู่ด้านบน
     const pills = [
-      [item.type ? item.type.split(" / ")[0] : "", ""],
       [item.level, "is-level"],
       [item.result, ""],
       [imgCount ? `🖼 ${imgCount} รูป` : "", "is-img"],
@@ -1393,7 +1411,33 @@
       return;
     }
 
-    list.replaceChildren(...shown.map(card));
+    list.replaceChildren(...groupedCards(shown));
+  }
+
+  // จัดกลุ่มตามหมวดของ TCASFolio เรียง 4.1–4.5 เหมือนแถบข้างของ editor บนเว็บ
+  // ชิ้นที่หมวดไม่ตรงห้าค่านี้ (ของเก่า / พิมพ์เอง) ไปรวมกันท้ายสุด ไม่หายไปไหน
+  function groupedCards(shown) {
+    const out = [];
+    for (const [i, type] of [...Model.TYPES, ""].entries()) {
+      const inGroup = shown.filter((entry) => (type ? entry.type === type : !Model.TYPES.includes(entry.type)));
+      if (!inGroup.length) continue;
+      const head = document.createElement("div");
+      head.className = "group-head";
+      if (type) {
+        const no = document.createElement("span");
+        no.className = "group-no";
+        no.textContent = `4.${i + 1}`;
+        head.append(no);
+      }
+      const name = document.createElement("span");
+      name.textContent = type || "หมวดอื่น ๆ";
+      const n = document.createElement("span");
+      n.className = "group-count";
+      n.textContent = `${inGroup.length} ชิ้น`;
+      head.append(name, n);
+      out.push(head, ...inGroup.map(card));
+    }
+    return out;
   }
 
   async function refreshImageCounts() {

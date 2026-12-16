@@ -66,7 +66,9 @@
       "resources": [
         "content.css",
         "inject.js",
-        "interceptor.js"
+        "interceptor.js",
+        "assets/doodee-future-folio.png",
+        "icons/icon48.png"
       ],
       "matches": [
         "https://student.mytcas.com/*"
