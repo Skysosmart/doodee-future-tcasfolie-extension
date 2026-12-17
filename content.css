@@ -1,6 +1,7 @@
 /* แบรนด์ Doodee ชมพู + เทา เหมือนหน้า TCASfolio บนเว็บ (components/tcasfolio/tcasfolio.css)
    ทุกอย่างอยู่ใน shadow root — class ชื่อสั้น ๆ ข้างล่างจึงไม่ชนกับหน้า mytcas และ css ของหน้าไม่รั่วเข้ามา
-   ฟอนต์ใช้ของ TCASFolio (tt / kvl) ได้ตรง ๆ เพราะ @font-face เป็นของทั้งเอกสาร มี fallback เผื่อเว็บเปลี่ยนชื่อ */
+   ฟอนต์ฝังมาในส่วนขยาย (fonts.js ลงทะเบียนกับ document.fonts เพราะ @font-face ใน shadow root ไม่มีผล)
+   หัวข้อ / ปุ่ม = Noto Sans Thai, เนื้อหา / ช่องกรอก / ป้าย = Sarabun */
 :host {
   --ink: #23252b;
   --ink-soft: #5c5f68;
@@ -19,8 +20,8 @@
   --pink: #be185d;
   --pink-soft: #fdf2f8;
   --pink-line: #f9c6dd;
-  --font: tt, "Noto Sans Thai", "IBM Plex Sans Thai", sans-serif;
-  --font-head: kvl, tt, "Noto Sans Thai", sans-serif;
+  --font: "Doodee Sarabun", Sarabun, "Noto Sans Thai", system-ui, sans-serif;
+  --font-head: "Doodee Noto Sans Thai", "Noto Sans Thai", system-ui, sans-serif;
 
   all: initial;
   position: fixed !important;
@@ -126,7 +127,7 @@
   border-radius: 9px;
   background: var(--gray-soft);
   color: var(--ink-soft);
-  font-family: var(--font);
+  font-family: var(--font-head);
   font-size: 13px;
   line-height: 1;
   cursor: pointer;
@@ -192,7 +193,7 @@
   padding: 5px 12px;
   background: var(--gray-soft);
   color: var(--ink-soft);
-  font-family: var(--font);
+  font-family: var(--font-head);
   font-size: 12px;
   cursor: pointer;
 }
@@ -213,7 +214,7 @@
   padding: 5px 12px;
   background: #fff;
   color: var(--ink-soft);
-  font-family: var(--font);
+  font-family: var(--font-head);
   font-size: 12px;
   cursor: pointer;
 }
@@ -223,6 +224,13 @@
   display: flex;
   flex-direction: column;
   min-height: 0;
+}
+
+/* มีแค่รายการผลงานที่หดและเลื่อนได้ หัวแผง ข้อความแจ้ง ช่องค้นหา และ chip ต้องสูงเท่าเดิมเสมอ
+   (ไม่งั้นพอข้อความแจ้งยาว ๆ ขึ้นมา ช่องค้นหาโดนบีบจนเตี้ย) */
+.panel > :not(.body),
+.body > :not(.list) {
+  flex-shrink: 0;
 }
 
 .list {
@@ -254,7 +262,7 @@
   padding: 1px 6px;
   background: var(--brand-soft);
   color: var(--brand-dark);
-  font-family: var(--font);
+  font-family: var(--font-head);
   font-size: 11px;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
@@ -341,7 +349,7 @@
   padding: 8px 14px;
   background: #fff;
   color: var(--ink);
-  font-family: var(--font);
+  font-family: var(--font-head);
   font-size: 13px;
   cursor: pointer;
 }
@@ -405,7 +413,7 @@
   padding: 5px 10px;
   background: #fff;
   color: var(--ink-soft);
-  font-family: var(--font);
+  font-family: var(--font-head);
   font-size: 12px;
   cursor: pointer;
 }

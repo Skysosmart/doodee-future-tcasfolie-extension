@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Doodee future",
-  "version": "1.0",
+  "version": "1.1",
   "description": "คลังเก็บข้อมูลผลงานจากเล่ม portfolio เดิม สำหรับกรอก TCASFolio",
   "permissions": [
     "storage",
@@ -44,6 +44,7 @@
         "https://student.mytcas.com/*"
       ],
       "js": [
+        "fonts.js",
         "model.js",
         "storage.js",
         "content.js"
@@ -68,7 +69,13 @@
         "inject.js",
         "interceptor.js",
         "assets/doodee-future-folio.png",
-        "icons/icon48.png"
+        "icons/icon48.png",
+        "fonts/noto-sans-thai-thai-wght.woff2",
+        "fonts/noto-sans-thai-latin-wght.woff2",
+        "fonts/sarabun-thai-400.woff2",
+        "fonts/sarabun-latin-400.woff2",
+        "fonts/sarabun-thai-600.woff2",
+        "fonts/sarabun-latin-600.woff2"
       ],
       "matches": [
         "https://student.mytcas.com/*"

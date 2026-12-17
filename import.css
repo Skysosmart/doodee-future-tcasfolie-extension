@@ -1,6 +1,5 @@
 /* โทนแบรนด์ Doodee ชมพูเทา เหมือนแผงบน mytcas และหน้า TCASfolio บนเว็บ
-   หน้านี้เป็นหน้าของส่วนขยาย ไม่ได้อยู่ในเว็บเขา จึงใช้ฟอนต์ระบบ
-   (ฟอนต์ tt/kvl เป็นของหน้า TCASFolio เรียกจากที่นี่ไม่ได้) */
+   ฟอนต์ฝังมาในส่วนขยาย (fonts.css): หัวข้อ / ปุ่ม = Noto Sans Thai, เนื้อหา = Sarabun */
 :root {
   /* แบรนด์ Doodee (ชมพูเทา) ตามหน้า TCASfolio บนเว็บ */
   --ink: #23252b;
@@ -21,6 +20,8 @@
   --warn: #8a5a12;
   --warn-soft: #fffaf0;
   --warn-line: #f0dcb4;
+  --font: "Doodee Sarabun", Sarabun, "Noto Sans Thai", system-ui, sans-serif;
+  --font-head: "Doodee Noto Sans Thai", "Noto Sans Thai", system-ui, sans-serif;
 }
 
 * {
@@ -31,7 +32,7 @@ body {
   margin: 0;
   background: var(--page);
   color: var(--ink);
-  font-family: "Noto Sans Thai", "IBM Plex Sans Thai", system-ui, sans-serif;
+  font-family: var(--font);
   font-size: 15px;
   line-height: 1.6;
 }
@@ -369,4 +370,20 @@ textarea:focus {
   .grid {
     grid-template-columns: 1fr;
   }
+}
+
+/* หัวข้อ / ปุ่ม ใช้ Noto Sans Thai ส่วนเนื้อหาและช่องกรอกใช้ Sarabun จาก body */
+h1,
+h2,
+h3,
+button,
+.drop-title,
+.stat b {
+  font-family: var(--font-head);
+}
+
+input,
+select,
+textarea {
+  font-family: var(--font);
 }
