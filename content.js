@@ -6,10 +6,21 @@
 
   const HOST_ID = "doodee-future-panel";
 
-  // กันฉีดซ้ำ ถ้า script ถูกโหลดสองรอบ
+  // กันฉีดซ้ำ ถ้า script ตัวเดียวกันถูกโหลดสองรอบ
   // ไม่ต้องใช้ MutationObserver: panel เป็น position:fixed ผูกกับ documentElement
   // ไม่ได้พึ่ง DOM ของหน้าเว็บเลย จึงไม่มีอะไรต้องรอ
-  if (document.getElementById(HOST_ID)) return;
+  // แต่ถ้าแผงที่มีอยู่เป็นของส่วนขยายอีกตัว (เช่นตัวเก่าที่ยังติดตั้งค้างไว้) ต้องถอดออกแล้วขึ้นแผงเราแทน
+  // เดิมเช็กแค่ id ทำให้ตัวที่โหลดก่อนชนะเงียบ ๆ ผู้ใช้อัปเดตแล้วยังเห็นแผงหน้าตาเก่า (2026-12-17)
+  const SELF = chrome.runtime.id;
+  const BUILD = chrome.runtime.getManifest().version;
+  const existing = document.getElementById(HOST_ID);
+  if (existing && existing.dataset.ext === SELF && existing.dataset.build === BUILD) return;
+  const otherCopy = Boolean(existing && existing.dataset.ext !== SELF);
+  if (existing) existing.remove();
+
+  // ฟอนต์ที่ฝังมาในส่วนขยาย: หัวข้อ/ปุ่ม Noto Sans Thai เนื้อหา Sarabun
+  // ลงทะเบียนกับ document.fonts เพราะ @font-face ใน shadow root ไม่มีผล
+  if (window.DoodeeFonts) window.DoodeeFonts.install(document, (file) => chrome.runtime.getURL(file), fetch);
 
   let items = [];
   let activeType = "";
@@ -23,6 +34,8 @@
 
   const host = document.createElement("div");
   host.id = HOST_ID;
+  host.dataset.ext = SELF;
+  host.dataset.build = BUILD;
   const shadow = host.attachShadow({ mode: "open" });
 
   // shadow root กัน css ของหน้าเว็บไม่ให้รั่วเข้ามา และกันของเราไม่ให้รั่วออกไป
@@ -1807,6 +1820,15 @@
       // ผู้ใช้กดย่อ/กางไปแล้วระหว่างรออ่าน ค่าเก่าที่เพิ่งอ่านมาถือว่าตกยุค
       if (!userToggled) applyCollapsed();
       refresh(await Storage.getItems({ migrate: false }));
+      if (otherCopy) {
+        collapsed = false;
+        applyCollapsed();
+        showNote(
+          "พบส่วนขยาย Doodee อีกตัวติดตั้งซ้อนอยู่ (น่าจะเป็นเวอร์ชันเก่า) — ใช้แผงเวอร์ชัน " +
+            BUILD +
+            " แทนแล้ว ลบตัวเก่าออกที่ chrome://extensions จะได้ไม่ทำงานซ้ำกัน"
+        );
+      }
     } catch (error) {
       // อ่าน storage ไม่ได้ ห้ามทิ้งกล่องดำเปล่า ๆ ค้างบนใบสมัครจริง
       // ต้องกางให้เห็นข้อความ ไม่งั้นผู้ใช้ไม่มีทางรู้ว่าเกิดอะไรขึ้น

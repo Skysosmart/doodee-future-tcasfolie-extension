@@ -23,9 +23,11 @@ body {
   padding: 14px;
   background: var(--bg);
   color: var(--text);
-  font-family: "Mali", "Noto Sans Thai", system-ui, sans-serif;
+  font-family: "Doodee Sarabun", Sarabun, "Noto Sans Thai", system-ui, sans-serif;
   font-size: 14px;
 }
+
+h1, .welcome h2, .item-title { font-family: "Doodee Noto Sans Thai", "Noto Sans Thai", system-ui, sans-serif; }
 
 h1 {
   font-size: 12px;
@@ -56,7 +58,7 @@ input, select, textarea {
 textarea { min-height: 70px; resize: vertical; }
 
 button {
-  font-family: inherit;
+  font-family: "Doodee Noto Sans Thai", "Noto Sans Thai", system-ui, sans-serif;
   border: none;
   border-radius: 5px;
   cursor: pointer;
